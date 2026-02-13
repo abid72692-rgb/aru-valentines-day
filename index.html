@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Quiet Place</title>
+    <style>
+        :root {
+            --navy: #0b0f1a;
+            --lavender: #8b7cff;
+            --pink: #e6b8c4;
+            --white: #f5f5f5;
+            --gold: #ffd6a5;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body { 
+            background-color: var(--navy); 
+            color: var(--white); 
+            font-family: 'Georgia', serif; 
+            overflow: hidden; 
+            height: 100vh;
+            background: linear-gradient(rgba(11, 15, 26, 0.85), rgba(11, 15, 26, 0.85)), 
+                        url('portrait_bg.jpg') center/cover no-repeat fixed;
+        }
+
+        .section {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            opacity: 0; visibility: hidden;
+            transition: opacity 1.2s ease-in-out, visibility 1.2s;
+            padding: 40px; text-align: center; z-index: 1;
+        }
+        .active { opacity: 1; visibility: visible; }
+        
+        #canvas { position: fixed; top: 0; left: 0; z-index: 0; pointer-events: none; }
+
+        /* Images */
+        .portrait-img, .mid-photo {
+            max-height: 50vh;
+            border-radius: 4px;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.6);
+            animation: breathe 5s infinite ease-in-out;
+        }
+
+        @keyframes breathe { 0%, 100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(1.03); opacity: 1; } }
+
+        /* Music Grid 3-2 */
+        .music-container { display: flex; flex-direction: column; gap: 20px; align-items: center; max-width: 900px; }
+        .row { display: flex; justify-content: center; gap: 20px; width: 100%; }
+        .music-card {
+            background: rgba(255, 255, 255, 0.05); 
+            backdrop-filter: blur(5px);
+            padding: 15px; border-radius: 4px;
+            cursor: pointer; transition: 0.4s; border: 1px solid rgba(255,255,255,0.1);
+            width: 170px;
+        }
+        .music-card:hover { background: rgba(139, 124, 255, 0.15); border-color: var(--lavender); transform: translateY(-5px); }
+        .music-card img { width: 100%; height: 90px; object-fit: cover; margin-bottom: 10px; opacity: 0.8; }
+        .music-card p { font-size: 0.65rem; font-style: italic; }
+
+        /* Letter Box */
+        .letter-box {
+            background: rgba(11, 15, 26, 0.75); 
+            backdrop-filter: blur(10px);
+            padding: 30px; border-radius: 8px;
+            display: flex; align-items: center; max-width: 950px; 
+            border: 1px solid rgba(255,255,255,0.1);
+            max-height: 80vh; overflow-y: auto;
+        }
+        .letter-text { flex: 2; text-align: left; padding-right: 40px; font-size: 1rem; line-height: 1.6; }
+        .letter-img { flex: 1; width: 100%; border-radius: 4px; animation: slowZoom 8s infinite alternate ease-in-out; }
+
+        @keyframes slowZoom { from { transform: scale(1); } to { transform: scale(1.1); } }
+
+        button {
+            background: rgba(230, 184, 196, 0.1); border: 1px solid var(--pink); color: var(--pink);
+            padding: 10px 30px; cursor: pointer; margin-top: 25px; transition: 0.5s;
+            text-transform: uppercase; font-size: 0.8rem; letter-spacing: 2px;
+            backdrop-filter: blur(5px);
+        }
+        button:hover { background: var(--pink); color: var(--navy); }
+
+        /* Player */
+        .player-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(11, 15, 26, 0.98); display: none;
+            flex-direction: column; justify-content: center; align-items: center; z-index: 100;
+        }
+        .vinyl { width: 220px; height: 220px; border-radius: 50%; border: 8px solid #111; animation: rotate 10s linear infinite; background-size: cover; }
+        @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas"></canvas>
+
+    <div id="p1" class="section active">
+        <h1 style="font-weight: 300; font-size: 2.5rem; margin-bottom: 20px; color: var(--pink);">Hi.</h1>
+        <p>This isn't meant to change anything.</p>
+        <p>It's just a small place where some things I never stopped feeling still exist.</p>
+        <button onclick="nav('p2')">Enter</button>
+    </div>
+
+    <div id="p2" class="section">
+        <img src="portrait_final.png" class="portrait-img">
+        <p style="margin-top: 30px; font-size: 1.1rem; color: var(--gold); font-style: italic;">"My mind still remembers you in details."</p>
+        <button onclick="nav('p_transition')">There's more</button>
+    </div>
+
+    <div id="p_transition" class="section">
+        <img src="transition_img.jpg" class="mid-photo">
+        <button onclick="nav('p3')">Okayyy</button>
+    </div>
+
+    <div id="p3" class="section">
+        <h2 style="margin-bottom: 20px; font-weight: 300; letter-spacing: 3px; color: var(--lavender);">Songs That Sound Like You</h2>
+        <div class="music-container">
+            <div class="row">
+                <div class="music-card" onclick="playSong('song1.mp3', 'The eyes I fell in love with...', 'song1.jpg')">
+                    <img src="song1.jpg"><p>"The eyes I fell in love with..."</p>
+                </div>
+                <div class="music-card" onclick="playSong('song2.mp3', 'You always were my one and only journey...', 'song2.jpg')">
+                    <img src="song2.jpg"><p>"You always were my one and only journey..."</p>
+                </div>
+                <div class="music-card" onclick="playSong('song3.mp3', 'I love you more than you know...', 'song3.jpg')">
+                    <img src="song3.jpg"><p>"I love you more than you know..."</p>
+                </div>
+            </div>
+            <div class="row">
+                <div class="music-card" onclick="playSong('song4.mp3', 'For you, I would do anything', 'song4.jpg')">
+                    <img src="song4.jpg"><p>"For you, I would do anything..."</p>
+                </div>
+                <div class="music-card" onclick="playSong('song5.mp3', 'This is the last hope I have left...', 'song5.jpg')">
+                    <img src="song5.jpg"><p>"This is the last hope..."</p>
+                </div>
+            </div>
+        </div>
+        <button onclick="nav('p4')">Next</button>
+    </div>
+
+    <div id="p4" class="section">
+        <div class="letter-box">
+            <div class="letter-text">
+                <p>In a world that often feels hurried and fragmented, your beauty acts as a quiet sanctuary, a radiant anchor that draws the scattered pieces of my soul back into a singular focus. When you smile, it feels as though the universe itself is taking a deep, satisfied breath.</p>
+                <p style="margin-top:15px;">This love I carry for you is not a fleeting spark......it is a profound force built upon the awe of who you are. I find myself falling for the tiny details......the melodic cadence of your voice and the gentle warmth of your presence that silences every storm.</p>
+                <p style="margin-top:15px;">You are the poetry I never knew how to write, the journey I was meant to take, and the destination I hope to never leave. Being the one who gets to hold your perfection in my heart is the greatest honor I will ever know.</p>
+            </div>
+            <div style="flex:1;">
+                <img src="letter_side.jpg" class="letter-img">
+            </div>
+        </div>
+        <button onclick="nav('p5')">Finally</button>
+    </div>
+
+    <div id="p5" class="section">
+        <p style="font-size: 1.3rem;">I hope we both get the love we wanted.</p>
+        <p style="opacity: 0.6; margin-top: 15px;">Happy Valentine's Day Pakhi.</p>
+        <div id="final-heart" style="color: var(--pink); font-size: 3rem; margin-top: 30px; opacity:0; transition: 3s;">❤</div>
+    </div>
+
+    <div class="player-overlay" id="player">
+        <div class="vinyl" id="vinyl-img"></div>
+        <p id="playing-msg" style="margin-top: 30px; color: var(--gold); font-style: italic; font-size: 1rem;"></p>
+        <button onclick="closePlayer()">Close & Stop</button>
+    </div>
+
+    <audio id="audio-player"></audio>
+
+    <script>
+        const audio = document.getElementById('audio-player');
+        
+        function nav(id) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            if(id === 'p5') setTimeout(() => document.getElementById('final-heart').style.opacity = 1, 1000);
+        }
+
+        function playSong(file, msg, img) {
+            audio.src = file;
+            document.getElementById('playing-msg').innerText = msg;
+            document.getElementById('vinyl-img').style.backgroundImage = `url(${img})`;
+            document.getElementById('player').style.display = 'flex';
+            audio.play();
+        }
+
+        function closePlayer() {
+            document.getElementById('player').style.display = 'none';
+            audio.pause();
+        }
+
+        // Particle effect
+        const c = document.getElementById('canvas');
+        const cx = c.getContext('2d');
+        c.width = window.innerWidth; c.height = window.innerHeight;
+        let pArr = Array.from({length: 50}, () => ({
+            x: Math.random()*c.width, y: Math.random()*c.height, s: Math.random()*0.35, o: Math.random()
+        }));
+
+        function draw() {
+            cx.clearRect(0,0,c.width,c.height);
+            pArr.forEach(i => { 
+                i.y -= i.s; if(i.y < 0) i.y = c.height; 
+                cx.fillStyle = `rgba(230, 184, 196, ${i.o * 0.5})`;
+                cx.beginPath(); cx.arc(i.x, i.y, 1, 0, Math.PI*2); cx.fill(); 
+            });
+            requestAnimationFrame(draw);
+        }
+        draw();
+    </script>
+</body>
+</html>
